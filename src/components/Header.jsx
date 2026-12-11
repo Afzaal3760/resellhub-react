@@ -87,6 +87,9 @@ export default function Header() {
             {item.label}
           </a>
         ))}
+        <a href="#how-it-works" className="btn btn-primary btn-sm mobile-cta" onClick={() => setOpen(false)}>
+          Get Started <ArrowRight size={16} />
+        </a>
       </aside>
     </>
   );

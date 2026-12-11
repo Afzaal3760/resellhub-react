@@ -210,6 +210,7 @@ section { position: relative; }
 .mobile-menu a { font-weight: 600; color: var(--navy); padding: 12px 12px; border-radius: 10px; transition: background 0.2s ease, color 0.2s ease; }
 .mobile-menu a:hover { background: #eef4ff; }
 .mobile-menu a.active { background: #dce9ff; color: var(--blue-ink); }
+.mobile-menu .mobile-cta { margin-top: 12px; width: 100%; color: #fff; }
 
 /* ---------- hero ---------- */
 .hero {
@@ -1061,7 +1062,7 @@ section { position: relative; }
 @media (max-width: 860px) {
   .main-nav, .header-right .header-select, .header-right .btn-outline { display: none; }
   .header-right { gap: 8px; }
-  .header-right .header-cta { padding: 8px 12px; font-size: 12.5px; white-space: nowrap; }
+  .header-right .header-cta { display: none; }
   .nav-toggle { display: grid; margin-left: 2px; }
   .hero {
     min-height: 100svh;
@@ -1226,7 +1227,7 @@ section { position: relative; }
   .eyebrow { font-size: 14px; letter-spacing: 1px; }
   .btn { width: 100%; }
   .hero-cta .btn { width: max-content; }
-  .header-right .btn-primary { display: none; }
+  .header-right .header-cta { display: none; }
   .hero-art { height: 430px; }
   .float-card { padding: 10px 12px; }
   .float-profit b { font-size: 14px; }
