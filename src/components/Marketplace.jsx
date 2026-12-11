@@ -10,6 +10,8 @@ export default function Marketplace() {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const [page, setPage] = useState(0);
+  const [mobileIndex, setMobileIndex] = useState(0);
+  const gridRef = useRef(null);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
   );
@@ -19,15 +21,44 @@ export default function Marketplace() {
     const onChange = (e) => {
       setIsMobile(e.matches);
       setPage(0);
+      setMobileIndex(0);
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
   const shown = PRODUCTS.filter((p) => p.category === cat);
-  const pageSize = isMobile ? shown.length || 1 : PAGE_SIZE;
-  const pageCount = isMobile ? 1 : Math.ceil(shown.length / pageSize);
-  const visibleProducts = isMobile ? shown : shown.slice(page * pageSize, (page + 1) * pageSize);
+  const pageSize = isMobile ? 1 : PAGE_SIZE;
+  const pageCount = shown.length > pageSize ? shown.length - pageSize + 1 : 1;
+  const visibleProducts = shown;
+
+  const scrollToCard = (index) => {
+    const maxIndex = Math.max(0, pageCount - 1);
+    const next = index < 0 ? maxIndex : index > maxIndex ? 0 : index;
+    setMobileIndex(next);
+    const grid = gridRef.current;
+    const card = grid?.children?.[next];
+    if (grid && card) {
+      grid.scrollTo({ left: card.offsetLeft - grid.offsetLeft, behavior: "smooth" });
+    }
+  };
+
+  const handleGridScroll = () => {
+    if (!gridRef.current) return;
+    const grid = gridRef.current;
+    const cards = Array.from(grid.children);
+    if (!cards.length) return;
+    let closest = 0;
+    let minDiff = Infinity;
+    cards.forEach((card, i) => {
+      const diff = Math.abs(card.offsetLeft - grid.offsetLeft - grid.scrollLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closest = i;
+      }
+    });
+    setMobileIndex(Math.min(closest, Math.max(0, pageCount - 1)));
+  };
 
   const toggleLike = (p) => {
     const nextLiked = !liked[p.id];
@@ -58,13 +89,17 @@ export default function Marketplace() {
 
         <div className="cat-pills reveal" role="tablist" aria-label="Product categories">
           {CATEGORIES.map((c) => (
-            <button key={c} type="button" role="tab" aria-selected={cat === c} className={cat === c ? "on" : ""} onClick={() => { setCat(c); setPage(0); }}>
+            <button key={c} type="button" role="tab" aria-selected={cat === c} className={cat === c ? "on" : ""} onClick={() => { setCat(c); setPage(0); setMobileIndex(0); gridRef.current?.scrollTo({ left: 0 }); }}>
               {c}
             </button>
           ))}
         </div>
 
-        <div className={`product-grid${visibleProducts.length < pageSize ? " is-short" : ""}`}>
+        <div
+          ref={gridRef}
+          onScroll={handleGridScroll}
+          className={`product-grid${visibleProducts.length < pageSize ? " is-short" : ""}`}
+        >
           {shown.length === 0 ? (
             <p className="empty-note">More products in {cat} are coming soon — check back shortly.</p>
           ) : (
@@ -98,22 +133,35 @@ export default function Marketplace() {
 
         {pageCount > 1 && (
           <div className="market-carousel-controls" aria-label="Product pages">
-            <button type="button" className="market-carousel-arrow" onClick={() => setPage((current) => (current - 1 + pageCount) % pageCount)} aria-label="Previous products">
+            <button
+              type="button"
+              className="market-carousel-arrow"
+              onClick={() => scrollToCard(mobileIndex - 1)}
+              aria-label="Previous products"
+            >
               <ChevronLeft />
             </button>
             <div className="market-carousel-dots" role="tablist" aria-label="Choose product page">
-              {Array.from({ length: pageCount }, (_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className={page === index ? "on" : ""}
-                  onClick={() => setPage(index)}
-                  aria-label={`Go to products page ${index + 1}`}
-                  aria-current={page === index ? "true" : undefined}
-                />
-              ))}
+              {Array.from({ length: pageCount }, (_, index) => {
+                const isActive = mobileIndex === index;
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    className={isActive ? "on" : ""}
+                    onClick={() => scrollToCard(index)}
+                    aria-label={`Go to products slide ${index + 1}`}
+                    aria-current={isActive ? "true" : undefined}
+                  />
+                );
+              })}
             </div>
-            <button type="button" className="market-carousel-arrow" onClick={() => setPage((current) => (current + 1) % pageCount)} aria-label="Next products">
+            <button
+              type="button"
+              className="market-carousel-arrow"
+              onClick={() => scrollToCard(mobileIndex + 1)}
+              aria-label="Next products"
+            >
               <ChevronRight />
             </button>
           </div>
