@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, FlagPK, MenuIcon, CloseIcon } from "./icons";
+import { ArrowRight, MenuIcon, CloseIcon } from "./icons";
 import { IMAGES } from "../data/content";
 
 const NAV = [
-  { label: "Home", href: "#home", active: true },
+  { label: "Home", href: "#home" },
   { label: "Products", href: "#marketplace" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "For Resellers", href: "#resellers" },
@@ -13,52 +13,81 @@ const NAV = [
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState("#home");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+
+      const scrollPos = window.scrollY + 140;
+      let current = "#home";
+      for (const item of NAV) {
+        const el = document.querySelector(item.href);
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.href;
+        }
+      }
+      setActiveHref(current);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header className={`site-header${scrolled ? " scrolled" : ""}`}>
-      <div className="container header-inner">
-        <a href="#home" className="logo" aria-label="ResellHub home">
-          <span className="logo-mark"><img src={IMAGES.brandMark} alt="" /></span>
+    <>
+      <header className={`site-header${scrolled ? " scrolled" : ""}`}>
+        <div className="container header-inner">
+          <a href="#home" className="logo" aria-label="ResellHub home">
+            <span className="logo-mark"><img src={IMAGES.brandMark} alt="" /></span>
+            <span className="logo-word">Resell<b>Hub</b></span>
+          </a>
+
+          <nav className="main-nav" aria-label="Main navigation">
+            {NAV.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className={activeHref === item.href ? "active" : ""}
+                onClick={() => setActiveHref(item.href)}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-right">
+            <a href="#how-it-works" className="btn btn-primary btn-sm header-cta">Get Started <ArrowRight size={16} /></a>
+            <button type="button" className="nav-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {open && <div className="mobile-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
+
+      <aside className={`mobile-menu${open ? " open" : ""}`} aria-label="Mobile navigation">
+        <div className="mobile-menu-head">
           <span className="logo-word">Resell<b>Hub</b></span>
-        </a>
-
-        <nav className="main-nav" aria-label="Main navigation">
-          {NAV.map((item) => (
-            <a key={item.label} href={item.href} className={item.active ? "active" : ""}>{item.label}</a>
-          ))}
-        </nav>
-
-        <div className="header-right">
-          <button type="button" className="header-select" aria-label="Currency: PKR">
-            <FlagPK /> PKR (Rs)
-          </button>
-          <button type="button" className="header-select" aria-label="Language">
-            English / اردو
-          </button>
-          <a href="#marketplace" className="btn btn-outline btn-sm">Login</a>
-          <a href="#how-it-works" className="btn btn-primary btn-sm">Get Started <ArrowRight size={16} /></a>
-          <button type="button" className="nav-toggle" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
-            {open ? <CloseIcon /> : <MenuIcon />}
+          <button type="button" className="mobile-close" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <CloseIcon />
           </button>
         </div>
-      </div>
-
-      <div className={`mobile-menu${open ? " open" : ""}`}>
         {NAV.map((item) => (
-          <a key={item.label} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
+          <a
+            key={item.label}
+            href={item.href}
+            className={activeHref === item.href ? "active" : ""}
+            onClick={() => {
+              setActiveHref(item.href);
+              setOpen(false);
+            }}
+          >
+            {item.label}
+          </a>
         ))}
-        <div className="mobile-cta">
-          <a href="#marketplace" className="btn btn-outline btn-sm">Login</a>
-          <a href="#how-it-works" className="btn btn-primary btn-sm">Get Started</a>
-        </div>
-      </div>
-    </header>
+      </aside>
+    </>
   );
 }

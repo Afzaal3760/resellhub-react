@@ -24,10 +24,10 @@ export default function Marketplace() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const pageSize = isMobile ? 1 : PAGE_SIZE;
   const shown = PRODUCTS.filter((p) => p.category === cat);
-  const pageCount = Math.ceil(shown.length / pageSize);
-  const visibleProducts = shown.slice(page * pageSize, (page + 1) * pageSize);
+  const pageSize = isMobile ? shown.length || 1 : PAGE_SIZE;
+  const pageCount = isMobile ? 1 : Math.ceil(shown.length / pageSize);
+  const visibleProducts = isMobile ? shown : shown.slice(page * pageSize, (page + 1) * pageSize);
 
   const toggleLike = (p) => {
     const nextLiked = !liked[p.id];

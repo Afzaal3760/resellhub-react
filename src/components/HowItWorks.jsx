@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Swoosh } from "./icons";
 
 const STEPS = [
@@ -28,6 +29,29 @@ const STEPS = [
 ];
 
 export default function HowItWorks() {
+  const [active, setActive] = useState(0);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const onChange = (e) => {
+      setIsMobile(e.matches);
+      setActive(0);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const timer = setInterval(() => {
+      setActive((prev) => (prev + 1) % STEPS.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [isMobile]);
+
   return (
     <section className="section how-sec" id="how-it-works">
       <div className="container">
@@ -36,15 +60,20 @@ export default function HowItWorks() {
           <h2>Start Selling in <span className="u-blue">4 Simple Steps<Swoosh /></span></h2>
           <p>Discover how easy it is to launch your reselling business without managing inventory.</p>
         </div>
-        <div className="steps">
-          {STEPS.map((s, i) => (
-            <article className={`step-card reveal reveal-d${i + 1}`} key={s.num}>
-              <span className="step-num">{s.num}</span>
-              <span className="step-ic">{s.icon}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </article>
-          ))}
+        <div className="steps-wrap">
+          <div
+            className="steps"
+            style={isMobile ? { transform: `translateX(-${active * 100}%)` } : undefined}
+          >
+            {STEPS.map((s, i) => (
+              <article className={`step-card reveal reveal-d${i + 1}`} key={s.num}>
+                <span className="step-num">{s.num}</span>
+                <span className="step-ic">{s.icon}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,11 +1,57 @@
 import { IMAGES } from "../data/content";
+import { ArrowRight } from "./icons";
 
 const FEATURES = [
-  { title: "Expand Your Customer Network", image: IMAGES.supplierNetwork },
-  { title: "Manage Products & Inventory", image: IMAGES.supplierInventory },
-  { title: "Receive and Process Orders", image: IMAGES.supplierOrders },
-  { title: "Monitor Sales & Payments", image: IMAGES.supplierSales, wide: true },
-  { title: "Track Returns & Performance", image: IMAGES.supplierPerformance, wide: true },
+  {
+    title: "Expand Your Customer Network",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="9.5" cy="8.5" r="3.2" stroke="currentColor" strokeWidth="2" />
+        <path d="M3.5 19c1-3 3.3-4.5 6-4.5s5 1.5 6 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M16 5.8a3 3 0 0 1 0 5.4M17.5 14.8c1.9.4 3.2 1.7 3.8 4.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    title: "Manage Products & Inventory",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <path d="m4 7.5 8 4.5 8-4.5M12 12v9M8 5.2l8 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    title: "Receive and Process Orders",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 4h2.5l2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.4-1.1L21 7H6.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="9.5" cy="19.5" r="1.5" fill="currentColor" />
+        <circle cx="17.5" cy="19.5" r="1.5" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    title: "Monitor Sales & Payments",
+    wide: true,
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="13" width="3.5" height="7" rx="1" stroke="currentColor" strokeWidth="2" />
+        <rect x="10.25" y="9" width="3.5" height="11" rx="1" stroke="currentColor" strokeWidth="2" />
+        <rect x="16.5" y="4" width="3.5" height="16" rx="1" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    ),
+  },
+  {
+    title: "Track Returns & Performance",
+    wide: true,
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20 11a8 8 0 0 0-14.3-4.8L4 8m0-4v4h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M4 13a8 8 0 0 0 14.3 4.8L20 16m0 4v-4h-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Supplier() {
@@ -34,17 +80,18 @@ export default function Supplier() {
 
           <div className="supplier-feats">
             {FEATURES.map((feature) => (
-              <figure
+              <div
                 className={`supplier-feature${feature.wide ? " supplier-feature-wide" : ""}`}
                 key={feature.title}
               >
-                <img src={feature.image} alt={feature.title} loading="lazy" />
-              </figure>
+                <span className="supplier-feature-ic">{feature.icon}</span>
+                <span className="supplier-feature-title">{feature.title}</span>
+              </div>
             ))}
           </div>
 
-          <a className="supplier-cta" href="#suppliers" aria-label="Become a Supplier">
-            <img src={IMAGES.supplierCta} alt="" loading="lazy" />
+          <a className="supplier-cta" href="#suppliers">
+            Become a Supplier <ArrowRight size={18} />
           </a>
         </div>
 
